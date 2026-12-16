@@ -6,6 +6,7 @@ use Exception;
 use MediaWiki\Api\ApiMain;
 use MediaWiki\Config\Config;
 use MediaWiki\Extension\Scribunto\Scribunto;
+use MediaWiki\MediaWikiServices;
 use MediaWiki\Parser\Parser;
 use MediaWiki\Parser\ParserOptions;
 use MediaWiki\Request\DerivativeRequest;
@@ -52,7 +53,8 @@ class RSLookupService {
 		$options = new ParserOptions( $user );
 		$title = Title::makeTitle( NS_SPECIAL, 'Lookup' );
 		$this->parser->startExternalParse( $title, $options, Parser::OT_HTML );
-		$engine = Scribunto::getParserEngine( $this->parser );
+		$engine = MediaWikiServices::getInstance()->getService( 'Scribunto.EngineFactory' )
+			->getEngineForParser( $this->parser );
 
 		$query = "= mw.text.jsonEncode(bucket('$bucketName').select('page_name_sub').where('id', $id).limit(1).run())";
 
