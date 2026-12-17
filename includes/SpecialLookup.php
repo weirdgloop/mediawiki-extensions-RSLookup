@@ -59,13 +59,12 @@ class SpecialLookup extends UnlistedSpecialPage {
 		}
 	}
 
-	protected function showDryRunResult( $text ) {
+	private function showDryRunResult( string $text ): void {
 		$this->getOutput()->addWikiTextAsInterface(
 			"This page will display the '''expected output''' of your query."
 			. "\n\n==Output==\n\n<pre>\nRequested type: $this->lookupType\n"
 			. "Requested name: $this->lookupName\n"
 			. "Requested ID: $this->lookupId\n\n$text\n</pre>" );
-		return true;
 	}
 
 	/**
@@ -73,11 +72,10 @@ class SpecialLookup extends UnlistedSpecialPage {
 	 * it exists by name, or redirect to the search page if it doesn't.
 	 *
 	 * If no name was provided, redirect to the main page of the wiki.
-	 * @return void
 	 */
-	protected function backupPlan() {
+	private function backupPlan(): void {
 		$name = $this->lookupName;
-		if ( empty( $name ) ) {
+		if ( !$name ) {
 			// Redirect to the main page if there's no name
 			$mp = Title::newMainPage();
 			$url = $mp->getFullURL();

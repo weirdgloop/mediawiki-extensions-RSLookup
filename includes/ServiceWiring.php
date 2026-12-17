@@ -8,7 +8,8 @@ return [
 	'RSLookupService' => static function ( MediaWikiServices $services ): RSLookupService {
 		return new RSLookupService(
 			$services->getMainConfig(),
-			$services->getParser()
+			$services->getParser(),
+			$services->getService( 'Scribunto.EngineFactory' ),
 		);
 	}
 ];

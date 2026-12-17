@@ -3,25 +3,24 @@
 namespace MediaWiki\Extension\RSLookup;
 
 use Exception;
-use MediaWiki\Api\ApiMain;
 use MediaWiki\Config\Config;
-use MediaWiki\Extension\Scribunto\Scribunto;
-use MediaWiki\MediaWikiServices;
+use MediaWiki\Extension\Scribunto\EngineFactory;
 use MediaWiki\Parser\Parser;
 use MediaWiki\Parser\ParserOptions;
-use MediaWiki\Request\DerivativeRequest;
 use MediaWiki\Request\WebRequest;
 use MediaWiki\Title\Title;
 use MediaWiki\User\UserIdentity;
+use Wikimedia\RequestTimeout\TimeoutException;
 
 class RSLookupService {
 	private array $lookupTypes = [];
 
-	private Parser $parser;
-
-	public function __construct( Config $config, Parser $parser ) {
+	public function __construct(
+		Config $config,
+		private readonly Parser $parser,
+		private readonly EngineFactory $engineFactory,
+	) {
 		$this->lookupTypes = $config->get( 'RSLookupBucketNames' );
-		$this->parser = $parser;
 	}
 
 	/**
@@ -53,8 +52,7 @@ class RSLookupService {
 		$options = new ParserOptions( $user );
 		$title = Title::makeTitle( NS_SPECIAL, 'Lookup' );
 		$this->parser->startExternalParse( $title, $options, Parser::OT_HTML );
-		$engine = MediaWikiServices::getInstance()->getService( 'Scribunto.EngineFactory' )
-			->getEngineForParser( $this->parser );
+		$engine = $this->engineFactory->getEngineForParser( $this->parser );
 
 		$query = "= mw.text.jsonEncode(bucket('$bucketName').select('page_name_sub').where('id', $id).limit(1).run())";
 
@@ -65,7 +63,9 @@ class RSLookupService {
 				'prevQuestions' => [],
 				'question' => $query
 			] );
-		} catch ( Exception $e ) {
+		} catch ( TimeoutException $e ) {
+			throw $e;
+		} catch ( Exception ) {
 			return null;
 		}
 
@@ -74,7 +74,7 @@ class RSLookupService {
 		}
 
 		$bucketResult = json_decode( $result['return'] );
-		if ( empty( $bucketResult ) ) {
+		if ( !$bucketResult ) {
 			return null;
 		}
 
