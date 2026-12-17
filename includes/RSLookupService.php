@@ -10,6 +10,7 @@ use MediaWiki\Parser\ParserOptions;
 use MediaWiki\Request\WebRequest;
 use MediaWiki\Title\Title;
 use MediaWiki\User\UserIdentity;
+use Wikimedia\RequestTimeout\TimeoutException;
 
 class RSLookupService {
 	private array $lookupTypes = [];
@@ -62,6 +63,8 @@ class RSLookupService {
 				'prevQuestions' => [],
 				'question' => $query
 			] );
+		} catch ( TimeoutException $e ) {
+			throw $e;
 		} catch ( Exception ) {
 			return null;
 		}
