@@ -3,13 +3,10 @@
 namespace MediaWiki\Extension\RSLookup;
 
 use Exception;
-use MediaWiki\Api\ApiMain;
 use MediaWiki\Config\Config;
-use MediaWiki\Extension\Scribunto\Scribunto;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Parser\Parser;
 use MediaWiki\Parser\ParserOptions;
-use MediaWiki\Request\DerivativeRequest;
 use MediaWiki\Request\WebRequest;
 use MediaWiki\Title\Title;
 use MediaWiki\User\UserIdentity;
@@ -65,7 +62,7 @@ class RSLookupService {
 				'prevQuestions' => [],
 				'question' => $query
 			] );
-		} catch ( Exception $e ) {
+		} catch ( Exception ) {
 			return null;
 		}
 
@@ -74,7 +71,7 @@ class RSLookupService {
 		}
 
 		$bucketResult = json_decode( $result['return'] );
-		if ( empty( $bucketResult ) ) {
+		if ( !$bucketResult ) {
 			return null;
 		}
 

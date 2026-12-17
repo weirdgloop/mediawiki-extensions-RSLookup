@@ -1,0 +1,4 @@
+Scribunto:
+  repo: https://github.com/weirdgloop/mediawiki-extensions-Scribunto.git
+  branch_mappings:
+    main: 'weirdgloop/REL1_47'
