@@ -4,7 +4,7 @@ namespace MediaWiki\Extension\RSLookup;
 
 use Exception;
 use MediaWiki\Config\Config;
-use MediaWiki\MediaWikiServices;
+use MediaWiki\Extension\Scribunto\EngineFactory;
 use MediaWiki\Parser\Parser;
 use MediaWiki\Parser\ParserOptions;
 use MediaWiki\Request\WebRequest;
@@ -14,11 +14,12 @@ use MediaWiki\User\UserIdentity;
 class RSLookupService {
 	private array $lookupTypes = [];
 
-	private Parser $parser;
-
-	public function __construct( Config $config, Parser $parser ) {
+	public function __construct(
+		Config $config,
+		private readonly Parser $parser,
+		private readonly EngineFactory $engineFactory,
+	) {
 		$this->lookupTypes = $config->get( 'RSLookupBucketNames' );
-		$this->parser = $parser;
 	}
 
 	/**
@@ -50,8 +51,7 @@ class RSLookupService {
 		$options = new ParserOptions( $user );
 		$title = Title::makeTitle( NS_SPECIAL, 'Lookup' );
 		$this->parser->startExternalParse( $title, $options, Parser::OT_HTML );
-		$engine = MediaWikiServices::getInstance()->getService( 'Scribunto.EngineFactory' )
-			->getEngineForParser( $this->parser );
+		$engine = $this->engineFactory->getEngineForParser( $this->parser );
 
 		$query = "= mw.text.jsonEncode(bucket('$bucketName').select('page_name_sub').where('id', $id).limit(1).run())";
 
